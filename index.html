@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guitar — Intermediate Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface2: #f4f2ee;
+    --border: #e2dfd8;
+    --border2: #cdc9c0;
+    --text: #1a1916;
+    --muted: #6b6860;
+    --hint: #9a9790;
+    --accent: #854F0B;
+    --accent-bg: #FAEEDA;
+    --accent-border: #BA7517;
+    --green: #27500A;
+    --green-bg: #EAF3DE;
+    --green-border: #639922;
+    --blue: #0C447C;
+    --blue-bg: #E6F1FB;
+    --blue-border: #378ADD;
+    --purple: #3C3489;
+    --purple-bg: #EEEDFE;
+    --purple-border: #534AB7;
+    --font-display: 'Lora', serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-body: 'IBM Plex Sans', sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+  /* HEADER */
+  header { border-bottom: 1px solid var(--border); padding-bottom: 2rem; margin-bottom: 2.5rem; }
+  header h1 { font-family: var(--font-display); font-size: 2.8rem; font-weight: 400; line-height: 1.1; letter-spacing: -0.5px; }
+  header h1 em { font-style: italic; color: var(--accent); }
+  header p { color: var(--muted); margin-top: .5rem; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; font-family: var(--font-mono); }
+  .built-tag { display: inline-block; font-family: var(--font-mono); font-size: 10px; color: var(--hint); border: 0.5px solid var(--border); border-radius: 4px; padding: 2px 8px; margin-top: .75rem; }
+
+  /* NAV TABS */
+  .tabs { display: flex; gap: 2px; margin-bottom: 2rem; background: var(--surface2); border-radius: var(--radius-sm); padding: 3px; border: 1px solid var(--border); }
+  .tab { flex: 1; padding: .5rem .4rem; font-size: 13px; font-family: var(--font-body); font-weight: 500; border: none; background: transparent; color: var(--muted); cursor: pointer; border-radius: 5px; transition: all .12s; }
+  .tab.active { background: var(--surface); color: var(--text); border: 0.5px solid var(--border2); }
+  .tab:hover:not(.active) { color: var(--text); background: var(--surface); }
+  @media (max-width: 540px) { .tab { font-size: 11px; padding: .4rem .2rem; } }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CATEGORY LABEL */
+  .cat { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); margin-bottom: .75rem; margin-top: 2rem; }
+  .cat:first-child { margin-top: 0; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; margin-bottom: .6rem; transition: border-color .12s; }
+  .card:hover { border-color: var(--border2); }
+  .card h3 { font-size: 14px; font-weight: 500; margin-bottom: .3rem; }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+  .card.clickable { cursor: pointer; }
+  .card.clickable.open { border-color: var(--accent-border); }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+  .card-toggle { font-family: var(--font-mono); font-size: 18px; color: var(--accent-border); line-height: 1; transition: transform .15s; flex-shrink: 0; margin-top: 2px; }
+  .card.open .card-toggle { transform: rotate(45deg); }
+  .card-body { display: none; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--border); }
+  .card.open .card-body { display: block; }
+
+  /* TAGS */
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 10px; padding: 2px 7px; border-radius: 4px; margin-bottom: .5rem; letter-spacing: .4px; }
+  .tag-both { background: var(--accent-bg); color: #633806; }
+  .tag-electric { background: var(--blue-bg); color: var(--blue); }
+  .tag-acoustic { background: var(--green-bg); color: var(--green); }
+  .tag-fp { background: var(--purple-bg); color: var(--purple); }
+
+  /* FORMULA */
+  .formula { font-family: var(--font-mono); font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border); border-radius: var(--radius-sm); padding: .45rem .75rem; margin-top: .4rem; letter-spacing: .8px; }
+
+  /* TIP */
+  .tip { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .85rem 1.1rem; margin-bottom: .6rem; }
+  .tip p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .tip strong { color: var(--text); font-weight: 500; }
+
+  /* BPM BADGE */
+  .bpm { font-family: var(--font-mono); font-size: 10px; color: #633806; background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: 4px; padding: 2px 8px; display: inline-block; margin-top: .4rem; }
+
+  /* SCALE GRID */
+  .scale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5rem; }
+
+  /* FRETBOARD */
+  .fretboard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-top: 1.25rem; }
+  .fb-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .85rem; }
+  .fb-title { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text); }
+  .fb-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .fb-legend { display: flex; gap: 10px; }
+  .fb-leg { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .fb-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .fb-dot-root { background: var(--accent-border); }
+  .fb-dot-tone { background: var(--green-border); }
+  .fret-nums { display: flex; gap: 3px; margin-bottom: 4px; margin-left: 22px; }
+  .fret-num { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--hint); }
+  .strings { display: flex; flex-direction: column; gap: 4px; }
+  .string-row { display: flex; align-items: center; gap: 4px; }
+  .string-name { font-family: var(--font-mono); font-size: 10px; color: var(--hint); width: 18px; text-align: right; flex-shrink: 0; }
+  .frets-row { display: flex; gap: 3px; flex: 1; }
+  .fret-cell { flex: 1; min-width: 0; height: 28px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 10px; color: var(--hint); }
+  .fret-cell.root { background: var(--accent-bg); border-color: var(--accent-border); color: #633806; font-weight: 500; }
+  .fret-cell.tone { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+  .fb-hint { font-family: var(--font-mono); font-size: 11px; color: var(--hint); margin-top: .6rem; text-align: right; }
+
+  /* ROUTINE BLOCKS */
+  .routine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .5rem; }
+  .block { border-radius: var(--radius); padding: 1rem 1.1rem; border: 1px solid var(--border); background: var(--surface); position: relative; overflow: hidden; }
+  .block::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+  .block.b-warmup::before { background: var(--accent-border); }
+  .block.b-tech::before { background: var(--blue-border); }
+  .block.b-fp::before { background: var(--purple-border); }
+  .block.b-creative::before { background: var(--green-border); }
+  .block.b-theory::before { background: #D4537E; }
+  .block-mins { font-family: var(--font-mono); font-size: 10px; color: var(--hint); letter-spacing: .8px; margin-bottom: .35rem; }
+  .block h3 { font-size: 13px; font-weight: 500; margin-bottom: .35rem; }
+  .block ul { list-style: none; }
+  .block ul li { font-size: 12px; color: var(--muted); padding: 2px 0; }
+  .block ul li::before { content: '–'; margin-right: 6px; color: var(--border2); }
+
+  /* FINGERPICKING */
+  .hand-section { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; margin-bottom: 1rem; align-items: start; }
+  @media (max-width: 560px) { .hand-section { grid-template-columns: 1fr; } }
+  .hand-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; display: flex; flex-direction: column; align-items: center; }
+  .hand-diagram svg { width: 100%; max-width: 150px; }
+  .string-map { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+  .sm-title { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-bottom: .9rem; letter-spacing: .4px; }
+  .neck-top { display: grid; grid-template-columns: 56px repeat(6, 1fr); gap: 3px; margin-bottom: 5px; }
+  .ntop-cell { text-align: center; font-family: var(--font-mono); font-size: 10px; font-weight: 500; }
+  .neck-row-fp { display: grid; grid-template-columns: 56px repeat(6, 1fr); gap: 3px; margin-bottom: 3px; align-items: center; }
+  .finger-badge { display: flex; align-items: center; gap: 6px; }
+  .fbadge { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; font-weight: 500; flex-shrink: 0; border: 1px solid transparent; }
+  .fbp { background: var(--accent-bg); color: #633806; border-color: var(--accent-border); }
+  .fbi { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+  .fbm { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+  .fba { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+  .fname { font-size: 11px; color: var(--muted); }
+  .sc { height: 28px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--hint); }
+  .sc.owned { font-weight: 500; }
+  .sc.op { background: var(--accent-bg); border-color: var(--accent-border); color: #633806; }
+  .sc.oi { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+  .sc.om { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+  .sc.oa { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple); }
+  .thickness-row { display: grid; grid-template-columns: 56px repeat(6, 1fr); gap: 3px; margin-bottom: .5rem; align-items: center; }
+  .tr-label { font-family: var(--font-mono); font-size: 10px; color: var(--hint); line-height: 1.4; }
+  .tr-string { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tr-line { width: 100%; border-radius: 2px; background: var(--border2); }
+  .tr-note { font-family: var(--font-mono); font-size: 11px; font-weight: 500; text-align: center; }
+  .tr-num { font-family: var(--font-mono); font-size: 9px; color: var(--hint); text-align: center; }
+  .sm-divider { height: 1px; background: var(--border); margin: .75rem 0; }
+
+  /* BEAT GRID */
+  .beat-grid-label { font-family: var(--font-mono); font-size: 10px; color: var(--hint); margin-bottom: .4rem; letter-spacing: .4px; }
+  .beat-nums-row { display: flex; gap: 3px; margin-bottom: 3px; margin-left: 20px; }
+  .beat-num-cell { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--hint); }
+  .beat-row-fp { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; }
+  .beat-fl { font-family: var(--font-mono); font-size: 11px; font-weight: 500; width: 16px; text-align: center; flex-shrink: 0; }
+  .beat-cell-fp { flex: 1; min-width: 0; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--hint); }
+  .bc-p { background: var(--accent-bg); border-color: var(--accent-border); color: #633806; font-weight: 500; }
+  .bc-i { background: var(--green-bg); border-color: var(--green-border); color: var(--green); font-weight: 500; }
+  .bc-m { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); font-weight: 500; }
+  .bc-a { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple); font-weight: 500; }
+  .beat-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: .6rem; }
+  .bl { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .bl-dot { width: 10px; height: 10px; border-radius: 2px; border: 1px solid transparent; }
+
+  /* EXERCISE CARD */
+  .ex { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: .6rem; }
+  .ex h3 { font-size: 14px; font-weight: 500; margin-bottom: .3rem; }
+  .ex p { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: .3rem; }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 2rem; }
+    .page { padding: 1.5rem 1rem 4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Guitar — <em>Intermediate</em> Guide</h1>
+    <p>Acoustic & Electric · Daily Practice System</p>
+    <div class="built-tag">Built with Claude · works offline in any browser</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('scales',this)">Scales</button>
+    <button class="tab" onclick="showTab('rules',this)">Rules</button>
+    <button class="tab" onclick="showTab('fingerpick',this)">Fingerpicking</button>
+    <button class="tab" onclick="showTab('speed',this)">Speed</button>
+    <button class="tab" onclick="showTab('routine',this)">Routine</button>
+  </div>
+
+  <!-- ═══════════ SCALES ═══════════ -->
+  <div class="section active" id="scales">
+    <div class="cat">Click a scale to see the fretboard diagram</div>
+    <div class="scale-grid">
+
+      <div class="card clickable" data-scale="pent_minor" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Pentatonic minor</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>The most-used scale in rock, blues, and pop. 5 notes, very forgiving. Master all 5 positions.</p>
+          <div class="formula">1 — b3 — 4 — 5 — b7</div>
+          <p style="margin-top:.5rem">In A: A — C — D — E — G</p>
+          <p style="margin-top:.35rem;font-size:12px;color:var(--hint)">Start here. Every blues lick, every rock solo lives here.</p>
+        </div>
+      </div>
+
+      <div class="card clickable" data-scale="blues" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Blues scale</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>Pentatonic minor + the b5 "blue note". That one extra note creates massive tension.</p>
+          <div class="formula">1 — b3 — 4 — b5 — 5 — b7</div>
+          <p style="margin-top:.5rem">In A: A — C — D — Eb — E — G</p>
+          <p style="margin-top:.35rem;font-size:12px;color:var(--hint)">Use the b5 as a passing tone, not a landing note.</p>
+        </div>
+      </div>
+
+      <div class="card clickable" data-scale="major" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Major scale</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>Foundation of Western music. Learn this and you understand why chords work.</p>
+          <div class="formula">1 — 2 — 3 — 4 — 5 — 6 — 7</div>
+          <p style="margin-top:.5rem">In G: G — A — B — C — D — E — F#</p>
+          <p style="margin-top:.35rem;font-size:12px;color:var(--hint)">Every mode is a rotation of this scale from a different root.</p>
+        </div>
+      </div>
+
+      <div class="card clickable" data-scale="nat_minor" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Natural minor</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>The "sad" sounding scale. Identical to the major scale starting on the 6th degree.</p>
+          <div class="formula">1 — 2 — b3 — 4 — 5 — b6 — b7</div>
+          <p style="margin-top:.5rem">In A: A — B — C — D — E — F — G</p>
+          <p style="margin-top:.35rem;font-size:12px;color:var(--hint)">A natural minor = C major. Same notes, different tonal center.</p>
+        </div>
+      </div>
+
+      <div class="card clickable" data-scale="dorian" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Dorian mode</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>Natural minor with a raised 6th. Sounds cool and funky — Santana, Pink Floyd.</p>
+          <div class="formula">1 — 2 — b3 — 4 — 5 — 6 — b7</div>
+          <p style="margin-top:.5rem">In D: D — E — F — G — A — B — C</p>
+        </div>
+      </div>
+
+      <div class="card clickable" data-scale="mixolydian" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Mixolydian mode</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>Major scale with a flat 7. Classic rock, country, blues-rock.</p>
+          <div class="formula">1 — 2 — 3 — 4 — 5 — 6 — b7</div>
+          <p style="margin-top:.5rem">In G: G — A — B — C — D — E — F</p>
+        </div>
+      </div>
+
+      <div class="card clickable" data-scale="harm_minor" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Harmonic minor</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>Natural minor with a raised 7th. Exotic, Spanish/classical sound.</p>
+          <div class="formula">1 — 2 — b3 — 4 — 5 — b6 — 7</div>
+          <p style="margin-top:.5rem">In A: A — B — C — D — E — F — G#</p>
+        </div>
+      </div>
+
+      <div class="card clickable" data-scale="pent_major" onclick="selectScale(this)">
+        <div class="card-header"><div><h3>Major pentatonic</h3></div><span class="card-toggle">+</span></div>
+        <div class="card-body">
+          <p>The "happy" counterpart to minor pentatonic. Country, pop, melodic lead lines.</p>
+          <div class="formula">1 — 2 — 3 — 5 — 6</div>
+          <p style="margin-top:.5rem">In G: G — A — B — D — E</p>
+          <p style="margin-top:.35rem;font-size:12px;color:var(--hint)">G major pentatonic = E minor pentatonic. Same 5 notes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fretboard" id="fretboard">
+      <div class="fb-header">
+        <div>
+          <div class="fb-title" id="fb-title">Pentatonic minor — position 1 (A)</div>
+          <div class="fb-sub" id="fb-sub">Frets 5–8 · click any scale card to update</div>
+        </div>
+        <div class="fb-legend">
+          <div class="fb-leg"><span class="fb-dot fb-dot-root"></span>root</div>
+          <div class="fb-leg"><span class="fb-dot fb-dot-tone"></span>tone</div>
+        </div>
+      </div>
+      <div class="fret-nums" id="fb-nums"></div>
+      <div class="strings" id="fb-strings"></div>
+      <div class="fb-hint" id="fb-hint"></div>
+    </div>
+    <div class="tip" style="margin-top:.75rem"><p><strong>CAGED tip:</strong> each pattern shown is position 1. Shift the same shape up 2 frets to raise the key by one whole step.</p></div>
+  </div>
+
+  <!-- ═══════════ RULES ═══════════ -->
+  <div class="section" id="rules">
+    <div class="cat">Things most intermediates don't know</div>
+    <div class="card"><div class="tag tag-both">Acoustic & Electric</div><h3>CAGED system — the fretboard map</h3><p>Every chord and scale on the neck derives from 5 open chord shapes: C, A, G, E, D. Internalize CAGED and the fretboard stops being random.</p></div>
+    <div class="card"><div class="tag tag-both">Acoustic & Electric</div><h3>Relative major/minor — same notes, different feel</h3><p>Every major key has a relative minor sharing all the same notes. C major and A minor are identical — the root note changes the emotional quality. Borrow licks and scales between keys freely.</p></div>
+    <div class="card"><div class="tag tag-both">Acoustic & Electric</div><h3>The I–IV–V–I progression rules everything</h3><p>Most Western music is built on three chords: I (home), IV (departure), V (tension). In G major: G–C–D. Learn to hear the V chord pulling back to I — that's harmonic gravity.</p></div>
+    <div class="card"><div class="tag tag-both">Acoustic & Electric</div><h3>Chord tones over chord changes</h3><p>When soloing, landing on chord tones (1, 3, 5 of the current chord) sounds intentional. Landing on in-scale but off-chord notes sounds wandering. Target chord tones especially on beat 1.</p></div>
+    <div class="card"><div class="tag tag-electric">Electric</div><h3>Tone is 70% in the fingers, not the gear</h3><p>Pick attack, string pressure, vibrato width — these define your sound more than amp settings. Soft picking = warm. Hard picking = aggressive. Practice dynamics deliberately.</p></div>
+    <div class="card"><div class="tag tag-acoustic">Acoustic</div><h3>Strumming is about what you leave out</h3><p>Keep your arm moving in constant 8th note time but mute or miss strings on certain beats. Don't stop your arm — control which beats make contact. This is ghost strumming.</p></div>
+    <div class="card"><div class="tag tag-both">Acoustic & Electric</div><h3>Intervals over note names</h3><p>Train yourself to hear intervals (the distance between notes) not just note names. A perfect 5th sounds the same in every key. Interval recognition lets you learn songs by ear and transpose on the fly.</p></div>
+    <div class="card"><div class="tag tag-both">Acoustic & Electric</div><h3>Vibrato is a technique, not a reflex</h3><p>Classical (rolling from the wrist), blues (pushing side-to-side), and wide rock vibrato all sound different. Practicing it deliberately is one of the highest-ROI exercises for any intermediate player.</p></div>
+    <div class="card"><div class="tag tag-electric">Electric</div><h3>Learn your pickup positions</h3><p>Bridge = bright, cutting. Neck = warm, fat, sustain-heavy. Middle = hollow, quacky. Most players default to one position — cycling through them transforms your sound without touching the amp.</p></div>
+  </div>
+
+  <!-- ═══════════ FINGERPICKING ═══════════ -->
+  <div class="section" id="fingerpick">
+    <div class="cat">Hand position — finger to string mapping</div>
+
+    <div class="hand-section">
+      <div class="hand-diagram">
+        <svg viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+          <rect x="60" y="170" width="60" height="55" rx="8" fill="#F4F2EE" stroke="#CDC9C0" stroke-width="0.5"/>
+          <rect x="62" y="60" width="22" height="120" rx="11" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+          <rect x="88" y="40" width="22" height="130" rx="11" fill="#EAF3DE" stroke="#639922" stroke-width="1.5"/>
+          <rect x="114" y="45" width="22" height="125" rx="11" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.5"/>
+          <rect x="140" y="55" width="20" height="115" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+          <rect x="32" y="128" width="36" height="18" rx="9" fill="#F4F2EE" stroke="#CDC9C0" stroke-width="0.5" transform="rotate(-30 32 130)"/>
+          <text x="73" y="52" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="#633806">p</text>
+          <text x="99" y="32" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="#27500A">i</text>
+          <text x="125" y="37" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="#0C447C">m</text>
+          <text x="150" y="47" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="#3C3489">a</text>
+          <text x="90" y="220" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#9a9790">right hand (palm view)</text>
+        </svg>
+      </div>
+
+      <div class="string-map">
+        <div class="sm-title">All 6 strings — name, number &amp; finger assignment</div>
+        <div class="thickness-row">
+          <div class="tr-label">thickest<br>→ thinnest</div>
+          <div class="tr-string"><div class="tr-line" style="height:5px"></div><div class="tr-note" style="color:#633806">E</div><div class="tr-num">6th</div></div>
+          <div class="tr-string"><div class="tr-line" style="height:4px"></div><div class="tr-note" style="color:#888780">A</div><div class="tr-num">5th</div></div>
+          <div class="tr-string"><div class="tr-line" style="height:3px"></div><div class="tr-note" style="color:#888780">D</div><div class="tr-num">4th</div></div>
+          <div class="tr-string"><div class="tr-line" style="height:2px"></div><div class="tr-note" style="color:#27500A">G</div><div class="tr-num">3rd</div></div>
+          <div class="tr-string"><div class="tr-line" style="height:1.5px"></div><div class="tr-note" style="color:#0C447C">B</div><div class="tr-num">2nd</div></div>
+          <div class="tr-string"><div class="tr-line" style="height:1px"></div><div class="tr-note" style="color:#3C3489">e</div><div class="tr-num">1st</div></div>
+        </div>
+        <div class="sm-divider"></div>
+        <div class="neck-top">
+          <div></div>
+          <div class="ntop-cell" style="color:#633806">E (6th)</div>
+          <div class="ntop-cell" style="color:#888780">A (5th)</div>
+          <div class="ntop-cell" style="color:#888780">D (4th)</div>
+          <div class="ntop-cell" style="color:#27500A">G (3rd)</div>
+          <div class="ntop-cell" style="color:#0C447C">B (2nd)</div>
+          <div class="ntop-cell" style="color:#3C3489">e (1st)</div>
+        </div>
+        <div class="neck-row-fp">
+          <div class="finger-badge"><div class="fbadge fbp">p</div><div class="fname">thumb</div></div>
+          <div class="sc owned op">bass</div><div class="sc owned op">bass</div><div class="sc owned op">bass</div>
+          <div class="sc">—</div><div class="sc">—</div><div class="sc">—</div>
+        </div>
+        <div class="neck-row-fp">
+          <div class="finger-badge"><div class="fbadge fbi">i</div><div class="fname">index</div></div>
+          <div class="sc">—</div><div class="sc">—</div><div class="sc">—</div>
+          <div class="sc owned oi">G</div><div class="sc">—</div><div class="sc">—</div>
+        </div>
+        <div class="neck-row-fp">
+          <div class="finger-badge"><div class="fbadge fbm">m</div><div class="fname">middle</div></div>
+          <div class="sc">—</div><div class="sc">—</div><div class="sc">—</div>
+          <div class="sc">—</div><div class="sc owned om">B</div><div class="sc">—</div>
+        </div>
+        <div class="neck-row-fp">
+          <div class="finger-badge"><div class="fbadge fba">a</div><div class="fname">ring</div></div>
+          <div class="sc">—</div><div class="sc">—</div><div class="sc">—</div>
+          <div class="sc">—</div><div class="sc">—</div><div class="sc owned oa">e</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip"><p><strong>Memory hook:</strong> thumb owns the three thick bass strings (E, A, D). Your three melody fingers each own one thin string — index on G, middle on B, ring on high e.</p></div>
+    <div class="tip"><p><strong>Why lowercase e?</strong> The high e (1st string) is written lowercase to distinguish it from the low E (6th string). Same note name, two octaves apart.</p></div>
+
+    <div class="cat">Patterns — click to expand with beat diagram</div>
+
+    <div class="card clickable" onclick="togglePattern(this,'p1')">
+      <div class="card-header"><div><div class="tag tag-fp">Beginner–Intermediate</div><h3>Basic arpeggio — p i m a m i</h3></div><span class="card-toggle">+</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:.85rem">Thumb plucks the bass string, then index, middle, ring roll upward, then back down. Works over any chord. Practice until thumb and finger movements feel truly independent.</p>
+        <div class="beat-grid-label">6 strokes per bar — one stroke per column</div>
+        <div class="beat-nums-row" id="p1-nums"></div>
+        <div id="p1-grid"></div>
+        <div class="beat-legend">
+          <div class="bl"><div class="bl-dot" style="background:#FAEEDA;border-color:#BA7517"></div>p thumb</div>
+          <div class="bl"><div class="bl-dot" style="background:#EAF3DE;border-color:#639922"></div>i index</div>
+          <div class="bl"><div class="bl-dot" style="background:#E6F1FB;border-color:#378ADD"></div>m middle</div>
+          <div class="bl"><div class="bl-dot" style="background:#EEEDFE;border-color:#534AB7"></div>a ring</div>
+        </div>
+        <div class="bpm">Start: 60 BPM · practice on open G chord first</div>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="togglePattern(this,'p2')">
+      <div class="card-header"><div><div class="tag tag-fp">Intermediate</div><h3>Travis picking — alternating bass</h3></div><span class="card-toggle">+</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:.85rem">Thumb alternates between two bass strings (root on beat 1, 5th on beat 3) while fingers fill on the off-beats. Creates a full self-accompanying feel. The hardest part is keeping the thumb steady while fingers syncopate.</p>
+        <div class="beat-grid-label">One bar of 4/4 — 8 eighth notes</div>
+        <div class="beat-nums-row" id="p2-nums"></div>
+        <div id="p2-grid"></div>
+        <div class="beat-legend">
+          <div class="bl"><div class="bl-dot" style="background:#FAEEDA;border-color:#BA7517"></div>p thumb (alternates E↔D)</div>
+          <div class="bl"><div class="bl-dot" style="background:#EAF3DE;border-color:#639922"></div>i index</div>
+          <div class="bl"><div class="bl-dot" style="background:#E6F1FB;border-color:#378ADD"></div>m middle</div>
+        </div>
+        <div class="bpm">Start: 40 BPM · lock thumb first before adding fingers</div>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="togglePattern(this,'p3')">
+      <div class="card-header"><div><div class="tag tag-fp">Intermediate</div><h3>Pinch pattern — simultaneous bass + treble</h3></div><span class="card-toggle">+</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:.85rem">Thumb and ring finger pluck simultaneously on beat 1 (the "pinch"), creating a strong rhythmic accent. Then fingers roll through the middle strings. Very common in folk and fingerstyle pop.</p>
+        <div class="beat-grid-label">6 strokes — pinch on beat 1 counts as one event</div>
+        <div class="beat-nums-row" id="p3-nums"></div>
+        <div id="p3-grid"></div>
+        <div class="beat-legend">
+          <div class="bl"><div class="bl-dot" style="background:#FAEEDA;border-color:#BA7517"></div>p+a pinch together</div>
+          <div class="bl"><div class="bl-dot" style="background:#EAF3DE;border-color:#639922"></div>i index</div>
+          <div class="bl"><div class="bl-dot" style="background:#E6F1FB;border-color:#378ADD"></div>m middle</div>
+          <div class="bl"><div class="bl-dot" style="background:#EEEDFE;border-color:#534AB7"></div>a ring</div>
+        </div>
+        <div class="bpm">Start: 55 BPM · let the pinch ring before rolling</div>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="togglePattern(this,'p4')">
+      <div class="card-header"><div><div class="tag tag-fp">Intermediate</div><h3>Campanella — harp-like overlapping notes</h3></div><span class="card-toggle">+</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:.85rem">Each note is played on a different string so the previous note continues ringing. Instead of a scale run on one string, spread it across multiple strings. Never mute the previous note — let everything sustain into the next.</p>
+        <div class="beat-grid-label">String sequence — each note on a different string, let all ring</div>
+        <div class="beat-nums-row" id="p4-nums"></div>
+        <div id="p4-grid"></div>
+        <div class="beat-legend">
+          <div class="bl"><div class="bl-dot" style="background:#FAEEDA;border-color:#BA7517"></div>p thumb</div>
+          <div class="bl"><div class="bl-dot" style="background:#EAF3DE;border-color:#639922"></div>i index</div>
+          <div class="bl"><div class="bl-dot" style="background:#E6F1FB;border-color:#378ADD"></div>m middle</div>
+          <div class="bl"><div class="bl-dot" style="background:#EEEDFE;border-color:#534AB7"></div>a ring</div>
+        </div>
+        <div class="bpm">Very slow · focus entirely on sustain, not speed</div>
+      </div>
+    </div>
+
+    <div class="card clickable" onclick="togglePattern(this,'p5')">
+      <div class="card-header"><div><div class="tag tag-fp">Intermediate–Advanced</div><h3>Thumb independence drill</h3></div><span class="card-toggle">+</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:.85rem">Thumb plays a dead-steady bass pulse on every beat. Fingers play a syncopated pattern that deliberately doesn't line up with the thumb. This breaks the natural tendency for thumb and fingers to sync up.</p>
+        <div class="beat-grid-label">Thumb steady, fingers syncopated — one bar of 4/4</div>
+        <div class="beat-nums-row" id="p5-nums"></div>
+        <div id="p5-grid"></div>
+        <div class="beat-legend">
+          <div class="bl"><div class="bl-dot" style="background:#FAEEDA;border-color:#BA7517"></div>p thumb (never wavers)</div>
+          <div class="bl"><div class="bl-dot" style="background:#EAF3DE;border-color:#639922"></div>i index</div>
+          <div class="bl"><div class="bl-dot" style="background:#E6F1FB;border-color:#378ADD"></div>m middle</div>
+          <div class="bl"><div class="bl-dot" style="background:#EEEDFE;border-color:#534AB7"></div>a ring</div>
+        </div>
+        <div class="bpm">Start: 60 BPM · hold a G chord throughout</div>
+      </div>
+    </div>
+
+    <div class="cat" style="margin-top:1.5rem">Tips</div>
+    <div class="tip"><p><strong>Nail length:</strong> longer right-hand nails produce a brighter, more articulate tone. Playing with flesh is softer and warmer. Try both to find your preferred sound.</p></div>
+    <div class="tip"><p><strong>Anchor or float:</strong> resting the heel of your palm lightly on the bridge gives control while learning. Remove it later for more dynamic range.</p></div>
+    <div class="tip"><p><strong>Open strings first:</strong> remove the left hand entirely when learning a new right-hand pattern. Get the pattern automatic before adding chord shapes.</p></div>
+    <div class="tip"><p><strong>Per-finger dynamics:</strong> the melody note (usually on e or B) slightly louder than the bass notes immediately makes fingerpicking sound like a real arrangement.</p></div>
+  </div>
+
+  <!-- ═══════════ SPEED ═══════════ -->
+  <div class="section" id="speed">
+    <div class="cat">Hand speed — the right methodology</div>
+    <div class="tip"><p><strong>The core rule:</strong> speed is accuracy practiced consistently at slightly above-comfort tempos. Sloppy fast practice builds sloppy fast habits permanently. Use a metronome every time.</p></div>
+    <div class="ex"><h3>Chromatic 1-2-3-4 exercise</h3><p>Fret 1–2–3–4 on each string, ascending and descending. Keeps all four fingers active and trains independent movement. The single best hand synchronization drill.</p><p>Focus: each finger presses down exactly as the pick hits. No pre-fretting.</p><div class="bpm">Start: 60 BPM · Target: 120 BPM</div></div>
+    <div class="ex"><h3>Spider exercise (string skipping)</h3><p>Index on string 6, ring on string 5 — shift: middle on string 6, pinky on string 5. Continues diagonally across strings. The pinky is almost always the weak link — this forces it to carry real weight.</p><div class="bpm">Start: 50 BPM · Isolate pinky passages</div></div>
+    <div class="ex"><h3>Scale in 3rds</h3><p>Play a scale skipping every other note: 1-3, 2-4, 3-5, 4-6. Harder than a straight run because the linear pattern disappears. Also sounds musical, not like an exercise.</p><div class="bpm">Start: 60 BPM · Use pentatonic first</div></div>
+    <div class="ex"><h3>Legato hammer-ons and pull-offs</h3><p>Play only the first note with the pick — hammer-on and pull-off the rest. Develops fretting hand strength massively. Weaknesses in finger pressure become obvious immediately.</p><div class="bpm">Start: 70 BPM · Even volume across all notes</div></div>
+    <div class="ex"><h3>Burst method</h3><p>Play a difficult passage in bursts of 4 notes at tempo, pause, repeat. Your brain consolidates motor patterns during the pause. Far more effective than running the whole passage repeatedly.</p><div class="bpm">Target tempo from day 1 · Short bursts only</div></div>
+    <div class="tip"><p><strong>Alternate picking:</strong> every note down-up-down-up regardless of string changes. Non-negotiable for building real speed. Learn this completely before exploring economy picking.</p></div>
+    <div class="tip"><p><strong>Pick angle:</strong> angling the pick 20–30° reduces friction so it glides rather than catches. Try it slowly first — it changes the feel significantly.</p></div>
+  </div>
+
+  <!-- ═══════════ ROUTINE ═══════════ -->
+  <div class="section" id="routine">
+    <div class="cat">Daily practice — 50-minute session</div>
+    <div class="routine-grid">
+      <div class="block b-warmup"><div class="block-mins">0 – 5 min</div><h3>Warmup</h3><ul><li>Chromatic 1-2-3-4, slow</li><li>Finger stretches off guitar</li><li>Open chord transitions</li></ul></div>
+      <div class="block b-tech"><div class="block-mins">5 – 20 min</div><h3>Technique</h3><ul><li>Scale of the week (2 positions)</li><li>Speed exercise with metronome</li><li>Legato runs</li></ul></div>
+      <div class="block b-fp"><div class="block-mins">20 – 35 min</div><h3>Fingerpicking</h3><ul><li>Pattern on open strings</li><li>Apply to chord progression</li><li>Travis picking independence</li></ul></div>
+      <div class="block b-creative"><div class="block-mins">35 – 45 min</div><h3>Application</h3><ul><li>Improvise over backing track</li><li>Learn a lick or song section</li><li>Scale over real progression</li></ul></div>
+      <div class="block b-theory"><div class="block-mins">45 – 50 min</div><h3>Theory</h3><ul><li>Chord tone targeting</li><li>Interval ear training</li><li>One new chord voicing</li></ul></div>
+    </div>
+    <div class="cat" style="margin-top:1.75rem">Weekly focus progression</div>
+    <div class="card"><h3>Week 1–2 — Pentatonic everywhere</h3><p>Learn all 5 positions of the minor pentatonic scale. Don't move on until you can play each position cleanly at 80 BPM. Connect adjacent positions.</p></div>
+    <div class="card"><h3>Week 3–4 — CAGED chord shapes</h3><p>Learn each open chord shape as a moveable barre chord. Practice transitioning between shapes on the same root — play G major in 5 different neck positions.</p></div>
+    <div class="card"><h3>Week 5–6 — Fingerpicking foundation</h3><p>Master the basic arpeggio and begin Travis picking on a G–C–D progression. Add campanella runs as a bonus challenge once the thumb is truly independent.</p></div>
+    <div class="card"><h3>Week 7–8 — Chord tones + targeted soloing</h3><p>Pick a 12-bar blues. Map chord tones at each change. Begin every phrase on a chord tone. This is the jump from playing notes to playing music.</p></div>
+    <div class="tip" style="margin-top:1rem"><p><strong>Capo fluency:</strong> a capo at fret 2 raises everything a whole step. A C shape with capo at 2 sounds like D. Practice naming both the shape and the actual sounding pitch.</p></div>
+    <div class="tip"><p><strong>Fingerpicking order:</strong> basic arpeggio → pinch patterns → Travis picking → campanella. Each level assumes the previous is solid. Don't skip ahead.</p></div>
+  </div>
+
+</div>
+
+<script>
+// ── Scale fretboard data ──────────────────────────────────────
+const STRING_NAMES = ['e','B','G','D','A','E'];
+const SCALES = {
+  pent_minor:  { name:'Pentatonic minor — position 1 (A)', sub:'Frets 5–8 · 5-note scale', hint:'Root = A at fret 5 · shift up 2 frets for B minor', startFret:5, numFrets:5, rootPos:[3,3,3,3,3,3], tones:[[0],[0],[1,3],[2],[2],[0]] },
+  blues:       { name:'Blues scale — position 1 (A)', sub:'Frets 5–9 · pentatonic minor + b5 blue note', hint:'Root = A · b5 (Eb) at fret 6 on D string is the blue note', startFret:5, numFrets:5, rootPos:[3,3,3,3,3,3], tones:[[0],[0],[1,3],[1,2,3],[2],[0]] },
+  major:       { name:'Major scale — position 1 (G)', sub:'Frets 2–5 · 7-note scale', hint:'Root = G · covers open position', startFret:2, numFrets:5, rootPos:[0,1,2,2,3,3], tones:[[1,2,3],[0,2,3],[0,1,3],[0,1,3],[0,1,2],[0,1,2]] },
+  nat_minor:   { name:'Natural minor — position 1 (A)', sub:'Frets 5–8 · 7-note scale', hint:'Root = A · relative major is C', startFret:5, numFrets:5, rootPos:[0,1,2,2,0,0], tones:[[1,3],[0,2,3],[0,1,3],[0,1,3],[1,2],[1,2]] },
+  dorian:      { name:'Dorian mode — position 1 (A)', sub:'Frets 5–8 · natural minor with raised 6th', hint:'Root = A · the raised 6 (F#) is the funky note', startFret:5, numFrets:5, rootPos:[0,1,2,2,0,0], tones:[[1,3],[0,2,3],[0,2,3],[0,1,3],[1,2],[1,2]] },
+  mixolydian:  { name:'Mixolydian mode — position 1 (G)', sub:'Frets 2–5 · major scale with flat 7th', hint:'Root = G · F natural (not F#) is the defining note', startFret:2, numFrets:5, rootPos:[0,1,2,2,3,3], tones:[[1,2,3],[0,2,3],[0,1,3],[0,1,3],[0,1,2],[0,1,2]] },
+  harm_minor:  { name:'Harmonic minor — position 1 (A)', sub:'Frets 5–9 · natural minor with raised 7th', hint:'Root = A · G# at fret 9 on A string is the exotic note', startFret:5, numFrets:5, rootPos:[0,1,2,2,0,0], tones:[[1,3],[0,3],[0,1,3],[0,1,3],[1,2,4],[1,2]] },
+  pent_major:  { name:'Major pentatonic — position 1 (G)', sub:'Frets 2–5 · 5-note happy scale', hint:'Root = G · same notes as E minor pentatonic', startFret:2, numFrets:5, rootPos:[0,1,2,2,3,3], tones:[[1,3],[0,2],[0,2],[0,2],[0,2],[0,2]] }
+};
+
+function renderFretboard(key) {
+  const s = SCALES[key]; if (!s) return;
+  document.getElementById('fb-title').textContent = s.name;
+  document.getElementById('fb-sub').textContent = s.sub;
+  document.getElementById('fb-hint').textContent = s.hint;
+  const n = s.numFrets || 5;
+  const numsEl = document.getElementById('fb-nums');
+  numsEl.innerHTML = '';
+  for (let f = 0; f < n; f++) {
+    const d = document.createElement('div'); d.className = 'fret-num';
+    d.textContent = s.startFret + f; numsEl.appendChild(d);
+  }
+  const strEl = document.getElementById('fb-strings'); strEl.innerHTML = '';
+  for (let si = 0; si < 6; si++) {
+    const row = document.createElement('div'); row.className = 'string-row';
+    const lbl = document.createElement('div'); lbl.className = 'string-name'; lbl.textContent = STRING_NAMES[si]; row.appendChild(lbl);
+    const fr = document.createElement('div'); fr.className = 'frets-row';
+    for (let f = 0; f < n; f++) {
+      const cell = document.createElement('div'); cell.className = 'fret-cell';
+      const isRoot = s.rootPos[si] === f;
+      const isTone = s.tones[si].includes(f) && !isRoot;
+      if (isRoot) { cell.classList.add('root'); cell.textContent = '●'; }
+      else if (isTone) { cell.classList.add('tone'); cell.textContent = '◆'; }
+      fr.appendChild(cell);
+    }
+    row.appendChild(fr); strEl.appendChild(row);
+  }
+}
+
+function selectScale(card) {
+  document.querySelectorAll('.scale-grid .card').forEach(c => { c.classList.remove('open'); c.querySelector('.card-toggle').style.transform = ''; });
+  card.classList.add('open'); card.querySelector('.card-toggle').style.transform = 'rotate(45deg)';
+  renderFretboard(card.dataset.scale);
+  document.getElementById('fretboard').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ── Beat grid patterns ────────────────────────────────────────
+const BEAT_PATTERNS = {
+  p1: { beats:['1','2','3','4','5','6'], rows:[{l:'p',c:'p',h:[0],sym:'E'},{l:'i',c:'i',h:[1],sym:'G'},{l:'m',c:'m',h:[2,4],sym:'B'},{l:'a',c:'a',h:[3],sym:'e'}] },
+  p2: { beats:['1','+','2','+','3','+','4','+'], rows:[{l:'p',c:'p',h:[0,4],sym:'E/D'},{l:'i',c:'i',h:[2,6],sym:'G'},{l:'m',c:'m',h:[3,7],sym:'B'}] },
+  p3: { beats:['1','2','3','4','5','6'], rows:[{l:'p',c:'p',h:[0],sym:'p+a',pinch:true},{l:'i',c:'i',h:[1],sym:'G'},{l:'m',c:'m',h:[2,4],sym:'B'},{l:'a',c:'a',h:[3],sym:'e'}] },
+  p4: { beats:['1','2','3','4','5','6','7','8'], rows:[{l:'p',c:'p',h:[0,4],sym:'D/A'},{l:'i',c:'i',h:[1,5],sym:'G'},{l:'m',c:'m',h:[2,6],sym:'B'},{l:'a',c:'a',h:[3,7],sym:'e'}] },
+  p5: { beats:['1','+','2','+','3','+','4','+'], rows:[{l:'p',c:'p',h:[0,2,4,6],sym:'E'},{l:'i',c:'i',h:[1,5],sym:'G'},{l:'m',c:'m',h:[3],sym:'B'},{l:'a',c:'a',h:[7],sym:'e'}] }
+};
+
+function buildBeatGrid(id) {
+  const data = BEAT_PATTERNS[id]; if (!data) return;
+  const numsEl = document.getElementById(id+'-nums');
+  const gridEl = document.getElementById(id+'-grid');
+  if (!numsEl || !gridEl || gridEl.childElementCount > 0) return;
+  data.beats.forEach(b => { const d = document.createElement('div'); d.className = 'beat-num-cell'; d.textContent = b; numsEl.appendChild(d); });
+  data.rows.forEach(row => {
+    const rowEl = document.createElement('div'); rowEl.className = 'beat-row-fp';
+    const lbl = document.createElement('div'); lbl.className = 'beat-fl';
+    lbl.style.color = row.c==='p'?'#633806':row.c==='i'?'#27500A':row.c==='m'?'#0C447C':'#3C3489';
+    lbl.textContent = row.l; rowEl.appendChild(lbl);
+    data.beats.forEach((_,bi) => {
+      const cell = document.createElement('div'); cell.className = 'beat-cell-fp';
+      if (row.h.includes(bi)) { cell.classList.add('bc-'+row.c); cell.textContent = row.sym || row.l; }
+      rowEl.appendChild(cell);
+    });
+    gridEl.appendChild(rowEl);
+  });
+}
+
+function togglePattern(card, id) {
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('#fingerpick .card.clickable').forEach(c => { c.classList.remove('open'); c.querySelector('.card-toggle').style.transform = ''; });
+  if (!wasOpen) { card.classList.add('open'); card.querySelector('.card-toggle').style.transform = 'rotate(45deg)'; buildBeatGrid(id); }
+}
+
+// ── Tab navigation ────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderFretboard('pent_minor');
+</script>
+</body>
+</html>
